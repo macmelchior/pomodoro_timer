@@ -11,8 +11,9 @@ class PomodoroTimer:
 
         # Field for minute entry
         self.user_entry = StringVar()
+        ttk.Label(mainframe, text="Minutes: ").grid(column=1, row=1, sticky=W)
         self.minutes_entry = ttk.Entry(mainframe, width=2, textvariable=self.user_entry)
-        self.minutes_entry.grid(column=1, row=1, sticky=(W, E))
+        self.minutes_entry.grid(column=2, row=1, sticky=(W, E))
         self.minutes_entry.focus()
         
 
@@ -23,13 +24,32 @@ class PomodoroTimer:
         # Timer to be displayed
         self.timer = StringVar()
         self.timer_font = tkFont.Font(family="Arial", size=25)
-        timer_label = ttk.Label(mainframe, textvariable=self.timer, font=self.timer_font)
-        timer_label.grid(column=1, row=3, sticky=(W, E))
+        self.timer_label = ttk.Label(mainframe, textvariable=self.timer, font=self.timer_font)
+        self.timer_label.grid(column=1, row=3, sticky=(W, E))
 
 
     def start_timer(self, *args):
-        minutes = int(self.user_entry.get())
-        self.timer.set(str(minutes))
+        user_input_in_s = int(self.user_entry.get()) * 60
+        minutes, seconds = divmod(user_input_in_s, 60)
+        self.timer.set(f"{minutes:02d}:{seconds:02d}")
+        # schedule first update
+        root.after(1000, pomodoro_timer.update_timer)
+        
+
+    def update_timer(self, *args):
+        # get current time in seconds
+        timer = self.timer.get()
+        current_minutes = int(timer[:2])
+        current_seconds = int(timer[3:5])
+        current_seconds += current_minutes * 60
+
+        # calculate next time and set timer label to it
+        current_seconds -= 1
+        next_minutes, next_seconds = divmod(current_seconds, 60)
+        self.timer.set(f"{next_minutes:02d}:{next_seconds:02d}")
+        # schedule next updates
+        if current_seconds > 0:
+            root.after(1000, pomodoro_timer.update_timer)
 
 root = Tk()
 pomodoro_timer = PomodoroTimer(root)
