@@ -6,7 +6,7 @@ import tkinter.font as tkFont
 class PomodoroTimer:
     def __init__(self, root) -> None:
         root.title("Pomodoro")
-        mainframe = ttk.Frame(root, padding=(3, 3, 12, 12))
+        mainframe = ttk.Frame(root, padding=(20))
         mainframe.grid(column=0, row=0, sticky=(N, W, E, S))
 
         # Field for minute entry
