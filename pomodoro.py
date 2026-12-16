@@ -24,18 +24,21 @@ class PomodoroTimer:
         # Timer to be displayed
         self.timer = StringVar()
         self.timer_font = tkFont.Font(family="Arial", size=25)
+        self.default_timer_label = ttk.Label(mainframe, text="25:00", font=self.timer_font)
         self.timer_label = ttk.Label(mainframe, textvariable=self.timer, font=self.timer_font)
-        self.timer_label.grid(column=1, row=3, sticky=(W, E))
+        self.default_timer_label.grid(column=1, row=3)
 
         self.error = StringVar()
-        self.error_label = ttk.Label(mainframe, text="Incorrect value. Enter time in seconds.", font="Arial 12")
+        self.error_label = ttk.Label(mainframe, text="Incorrect value. Enter time in minutes.", font="Arial 12")
 
 
     def start_timer(self, *args):
+        self.timer.set("25:00")
         try:
             user_input_in_s = int(self.user_entry.get()) * 60
             minutes, seconds = divmod(user_input_in_s, 60)
             self.timer.set(f"{minutes:02d}:{seconds:02d}")
+            self.timer_label.grid(column=1, row=3)
             # schedule first update
             root.after(1000, pomodoro_timer.update_timer)
         except ValueError:
