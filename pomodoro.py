@@ -22,25 +22,27 @@ class PomodoroTimer:
         root.bind("<Return>", self.start_timer) # Enter starts the timer
 
         # Timer to be displayed
-        self.timer = StringVar()
+        self.timer_text = StringVar()
         self.timer_font = tkFont.Font(family="Arial", size=25)
         self.default_timer_label = ttk.Label(mainframe, text="25:00", font=self.timer_font)
-        self.timer_label = ttk.Label(mainframe, textvariable=self.timer, font=self.timer_font)
+        self.timer_label = ttk.Label(mainframe, textvariable=self.timer_text, font=self.timer_font)
         self.default_timer_label.grid(column=1, row=3)
 
-        self.error = StringVar()
         self.error_label = ttk.Label(mainframe, text="Incorrect value. Enter time in minutes.", font="Arial 12")
 
 
     def start_timer(self, *args):
-        self.timer.set("25:00")
         try:
             user_input_in_s = int(self.user_entry.get()) * 60
             minutes, seconds = divmod(user_input_in_s, 60)
-            self.timer.set(f"{minutes:02d}:{seconds:02d}")
+            self.timer_text.set(f"{minutes:02d}:{seconds:02d}")
             self.timer_label.grid(column=1, row=3)
             # schedule first update
             root.after(1000, pomodoro_timer.update_timer)
+
+            # Hide default label and error message
+            self.default_timer_label.grid_forget()
+            self.error_label.grid_forget()
         except ValueError:
             self.error_label.grid(column=1, row=3)
         
@@ -48,7 +50,7 @@ class PomodoroTimer:
 
     def update_timer(self, *args):
         # get current time in seconds
-        timer = self.timer.get()
+        timer = self.timer_text.get()
         current_minutes = int(timer[:2])
         current_seconds = int(timer[3:5])
         current_seconds += current_minutes * 60
@@ -56,7 +58,7 @@ class PomodoroTimer:
         # calculate next time and set timer label to it
         current_seconds -= 1
         next_minutes, next_seconds = divmod(current_seconds, 60)
-        self.timer.set(f"{next_minutes:02d}:{next_seconds:02d}")
+        self.timer_text.set(f"{next_minutes:02d}:{next_seconds:02d}")
         # schedule next updates
         if current_seconds > 0:
             root.after(1000, pomodoro_timer.update_timer)
