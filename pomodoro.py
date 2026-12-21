@@ -11,7 +11,7 @@ class PomodoroTimer:
 
         # Validate user input: digits only
         def validate_input(user_input):
-            return user_input.isdigit()
+            return user_input.isdigit() or user_input == ""
         self.check_wrapper = root.register(validate_input)
         
         # Field for minute entry
@@ -32,8 +32,6 @@ class PomodoroTimer:
         self.timer_label = ttk.Label(mainframe, textvariable=self.timer_text, font=self.timer_font)
         self.default_timer_label.grid(column=1, row=3)
 
-        self.error_label = ttk.Label(mainframe, text="Incorrect value. Enter time in minutes.", font="Arial 12")
-
 
     def start_timer(self, *args):
         user_input_in_s = int(self.user_entry.get()) * 60
@@ -42,10 +40,6 @@ class PomodoroTimer:
         self.timer_label.grid(column=1, row=3)
         # schedule first update
         root.after(1000, pomodoro_timer.update_timer)
-
-        # Hide default label and error message
-        self.default_timer_label.grid_forget()
-        self.error_label.grid_forget()
 
     def update_timer(self, *args):
         # get current time in seconds
