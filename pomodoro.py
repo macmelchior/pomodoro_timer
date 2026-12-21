@@ -9,13 +9,17 @@ class PomodoroTimer:
         mainframe = ttk.Frame(root, padding=(20))
         mainframe.grid(column=0, row=0, sticky=(N, W, E, S))
 
+        # Validate user input: digits only
+        def validate_input(user_input):
+            return user_input.isdigit()
+        self.check_wrapper = root.register(validate_input)
+        
         # Field for minute entry
         self.user_entry = StringVar()
         ttk.Label(mainframe, text="Minutes: ").grid(column=1, row=1, sticky=W)
-        self.minutes_entry = ttk.Entry(mainframe, width=2, textvariable=self.user_entry)
+        self.minutes_entry = ttk.Entry(mainframe, width=2, textvariable=self.user_entry, validate="key", validatecommand=(self.check_wrapper, "%P"))
         self.minutes_entry.grid(column=2, row=1, sticky=(W, E))
         self.minutes_entry.focus()
-        
 
         # Start button
         ttk.Button(mainframe, text="Start", command=self.start_timer).grid(column=1, row=2, sticky=W)
@@ -32,21 +36,16 @@ class PomodoroTimer:
 
 
     def start_timer(self, *args):
-        try:
-            user_input_in_s = int(self.user_entry.get()) * 60
-            minutes, seconds = divmod(user_input_in_s, 60)
-            self.timer_text.set(f"{minutes:02d}:{seconds:02d}")
-            self.timer_label.grid(column=1, row=3)
-            # schedule first update
-            root.after(1000, pomodoro_timer.update_timer)
+        user_input_in_s = int(self.user_entry.get()) * 60
+        minutes, seconds = divmod(user_input_in_s, 60)
+        self.timer_text.set(f"{minutes:02d}:{seconds:02d}")
+        self.timer_label.grid(column=1, row=3)
+        # schedule first update
+        root.after(1000, pomodoro_timer.update_timer)
 
-            # Hide default label and error message
-            self.default_timer_label.grid_forget()
-            self.error_label.grid_forget()
-        except ValueError:
-            self.error_label.grid(column=1, row=3)
-        
-        
+        # Hide default label and error message
+        self.default_timer_label.grid_forget()
+        self.error_label.grid_forget()
 
     def update_timer(self, *args):
         # get current time in seconds
