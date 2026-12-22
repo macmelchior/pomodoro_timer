@@ -32,14 +32,28 @@ class PomodoroTimer:
         self.timer_label = ttk.Label(mainframe, textvariable=self.timer_text, font=self.timer_font)
         self.default_timer_label.grid(column=1, row=3)
 
+        # Error message for incorrect input
+        self.error_message = StringVar()
+        self.error_label = ttk.Label(mainframe, textvariable=self.error_message)
+
 
     def start_timer(self, *args):
-        user_input_in_s = int(self.user_entry.get()) * 60
-        minutes, seconds = divmod(user_input_in_s, 60)
-        self.timer_text.set(f"{minutes:02d}:{seconds:02d}")
-        self.timer_label.grid(column=1, row=3)
-        # schedule first update
-        root.after(1000, pomodoro_timer.update_timer)
+        try:
+            user_input_in_s = int(self.user_entry.get()) * 60
+        except ValueError:
+            self.error_message.set("Incorrect value. Enter a number of minutes.")
+            self.error_label.grid(column=1, row=4)
+        else:
+            if user_input_in_s == 0:
+                self.error_message.set("Value cannot be 0.")
+                self.error_label.grid(column=1, row=4)
+            else:
+                self.error_label.grid_remove()
+                minutes, seconds = divmod(user_input_in_s, 60)
+                self.timer_text.set(f"{minutes:02d}:{seconds:02d}")
+                self.timer_label.grid(column=1, row=3)
+                # schedule first update
+                root.after(1000, self.update_timer)
 
     def update_timer(self, *args):
         # get current time in seconds
